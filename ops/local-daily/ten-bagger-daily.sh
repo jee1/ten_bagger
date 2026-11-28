@@ -72,11 +72,19 @@ FORCE="${TEN_BAGGER_FORCE:-}"
 AS_OF="${TEN_BAGGER_AS_OF:-$TARGET}"
 
 [[ -d "$REPO_DIR/.git" ]] || fail "repo not found at $REPO_DIR (clone first)"
+# REPO_DIR is either a jee1/ten_bagger checkout or a jee1/finnaut monorepo checkout with the app
+# under apps/tenbagger. APP_PREFIX turns app-relative paths into repo paths for origin/main lookups.
+if [[ -d "$REPO_DIR/apps/tenbagger/scripts" ]]; then
+  APP_PREFIX="apps/tenbagger/"
+else
+  APP_PREFIX=""
+fi
+APP_DIR="$REPO_DIR/${APP_PREFIX%/}"
 
 mkdir -p "$YF_CACHE_DIR"
 export TEN_BAGGER_YF_CACHE_DIR="$YF_CACHE_DIR"
 
-cd "$REPO_DIR"
+cd "$APP_DIR"
 STAGE=sync
 git fetch origin main
 git checkout -q main
@@ -102,7 +110,7 @@ if ! "$PY" -c 'import yfinance' 2>/dev/null; then
 fi
 
 STAGE=daily
-if [[ -z "$FORCE" ]] && git cat-file -e "origin/main:content/daily/${TARGET}.json" 2>/dev/null; then
+if [[ -z "$FORCE" ]] && git cat-file -e "origin/main:${APP_PREFIX}content/daily/${TARGET}.json" 2>/dev/null; then
   log "skip daily: content/daily/${TARGET}.json already on origin/main"
 else
   log "target=${TARGET} yf_cache=${YF_CACHE_DIR}"
