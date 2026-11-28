@@ -85,10 +85,10 @@ journalctl --user -u ten-bagger-daily.service -n 80 --no-pager
 1. `git fetch`, `git pull --ff-only origin main`
 2. daily 가 없으면 `build_universe.py`, `generate_daily.py`, (선택) `pit_snapshot.py`, manifest/validate, `content/` commit
 3. 앞선 commit 을 `git pull --rebase` 후 push. ledger 가 실패해도 daily 는 먼저 나갑니다.
-4. ledger: `content/ledger/{KR,US}.json` 중 오래된 `asOfDate` 가 이번 asOfDate(기본은 대상 날짜)보다 오래됐을 때만 `regenerate_ledger.py`, manifest/validate, `export_picks.py` 를 돌리고 `content/ledger`, `content/performance`, `content/exports` 를 commit, push 합니다.
+4. ledger: `content/ledger/{KR,US}.json` 중 오래된 `asOfDate` 가 이번 asOfDate(기본은 대상 날짜)보다 오래됐을 때만 `regenerate_ledger.py`, manifest/validate, `export_picks.py` 를 돌리고 `content/ledger`, `content/performance`, `content/exports`, `content/edge-baseline` 을 commit, push 합니다.
    - 오래된 날짜로 backfill 해도 ledger 를 과거로 되돌리지 않습니다(2026-11-05 에 10-30 backfill 이 ledger 를 되돌린 일).
    - 같은 날짜로 다시 만들려면 `TEN_BAGGER_FORCE_LEDGER=1`, 날짜를 정하려면 `TEN_BAGGER_AS_OF=YYYY-MM-DD`.
-   - 금요일 edge baseline(`edge_baseline.py`)은 돌리지 않습니다. 필요하면 `ledger.yml` 을 수동 실행합니다.
+   - asOfDate 가 금요일이면 `ledger.yml` 과 같이 `edge_baseline.py` 를 돌려 `content/edge-baseline/<asOfDate>.json` 하나만 남깁니다(약 18분, 40분 제한). PIT 자료는 `PIT_DATA_DIR` 이나 `pit_snapshot.py` 가 남긴 `scripts/.pit-repo-clone`(돌리기 전에 pull)을 씁니다. 둘 다 없으면 baseline 을 건너뜁니다. 실패해도 ledger commit 은 그대로 나가고 이전 baseline 을 둡니다.
 
 ## 8. 실패 알림
 
