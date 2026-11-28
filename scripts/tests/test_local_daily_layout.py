@@ -40,8 +40,10 @@ def env(tmp_path: Path) -> dict:
     fake = tmp_path / "fake-python"
     fake.write_text(FAKE_PY)
     fake.chmod(0o755)
+    # An exported TEN_BAGGER_FORCE or TEN_BAGGER_AS_OF would change what the script does.
+    base = {k: v for k, v in os.environ.items() if not k.startswith("TEN_BAGGER_")}
     return {
-        **os.environ,
+        **base,
         "HOME": str(tmp_path / "home"),
         "TEN_BAGGER_ENV_FILE": "/nonexistent",
         "TEN_BAGGER_PYTHON": str(fake),
@@ -54,11 +56,28 @@ def env(tmp_path: Path) -> dict:
     }
 
 
-def make_repo(tmp_path: Path, prefix: str) -> tuple[Path, Path]:
+def make_repo(tmp_path: Path, prefix: str, clone_before_app: bool = False) -> tuple[Path, Path]:
     remote = tmp_path / "remote.git"
     git(tmp_path, "init", "-q", "--bare", "-b", "main", str(remote))
     seed = tmp_path / "seed"
     git(tmp_path, "clone", "-q", str(remote), str(seed))
+    work = tmp_path / "work"
+    if clone_before_app:
+        (seed / "README.md").write_text("monorepo root\n")
+        git(seed, "add", "-A")
+        git(
+            seed,
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "commit",
+            "-q",
+            "-m",
+            "root",
+        )
+        git(seed, "push", "-q", "origin", "main")
+        git(tmp_path, "clone", "-q", str(remote), str(work))
     app = seed / prefix
     (app / "scripts").mkdir(parents=True)
     (app / "scripts" / "README").write_text("stub\n")
@@ -79,8 +98,8 @@ def make_repo(tmp_path: Path, prefix: str) -> tuple[Path, Path]:
         "seed",
     )
     git(seed, "push", "-q", "origin", "main")
-    work = tmp_path / "work"
-    git(tmp_path, "clone", "-q", str(remote), str(work))
+    if not clone_before_app:
+        git(tmp_path, "clone", "-q", str(remote), str(work))
     return remote, work
 
 
@@ -112,3 +131,30 @@ def test_rerun_skips_a_published_day(tmp_path: Path, env: dict, prefix: str) -> 
 
     assert "skip daily" in rerun.stderr
     assert "skip ledger" in rerun.stderr
+
+
+def test_monorepo_clone_made_before_the_app_landed(tmp_path: Path, env: dict) -> None:
+    remote, work = make_repo(tmp_path, "apps/tenbagger/", clone_before_app=True)
+    env["TEN_BAGGER_REPO"] = str(work)
+
+    subprocess.run([str(SCRIPT), "2026-12-03"], env=env, check=True, capture_output=True)
+
+    tree = git(work, "ls-tree", "-r", "--name-only", "origin/main").splitlines()
+    assert "apps/tenbagger/content/daily/2026-12-03.json" in tree
+    assert "content/daily/2026-12-03.json" not in tree
+
+
+def test_monorepo_leftovers_outside_the_app_do_not_block_the_push(
+    tmp_path: Path, env: dict
+) -> None:
+    remote, work = make_repo(tmp_path, "apps/tenbagger/")
+    env["TEN_BAGGER_REPO"] = str(work)
+    (work / "apps" / "tenbagger" / "content" / "ledger" / "KR.json").write_text("dirty\n")
+    (work / "stray.txt").write_text("untracked outside the app\n")
+    git(work, "add", "stray.txt")
+
+    subprocess.run([str(SCRIPT), "2026-12-03"], env=env, check=True, capture_output=True)
+
+    tree = git(work, "ls-tree", "-r", "--name-only", "origin/main").splitlines()
+    assert "apps/tenbagger/content/daily/2026-12-03.json" in tree
+    assert "stray.txt" not in tree

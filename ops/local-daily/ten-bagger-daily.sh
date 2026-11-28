@@ -71,27 +71,29 @@ FORCE="${TEN_BAGGER_FORCE:-}"
 
 AS_OF="${TEN_BAGGER_AS_OF:-$TARGET}"
 
-[[ -d "$REPO_DIR/.git" ]] || fail "repo not found at $REPO_DIR (clone first)"
+git -C "$REPO_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "repo not found at $REPO_DIR (clone first)"
+
+mkdir -p "$YF_CACHE_DIR"
+export TEN_BAGGER_YF_CACHE_DIR="$YF_CACHE_DIR"
+
+cd "$REPO_DIR"
+STAGE=sync
+git fetch origin main
 # REPO_DIR is either a jee1/ten_bagger checkout or a jee1/finnaut monorepo checkout with the app
-# under apps/tenbagger. APP_PREFIX turns app-relative paths into repo paths for origin/main lookups.
-if [[ -d "$REPO_DIR/apps/tenbagger/scripts" ]]; then
+# under apps/tenbagger. Decide from origin/main, so a clone made before the app landed still works.
+# APP_PREFIX turns app-relative paths into repo paths for origin/main lookups.
+if git cat-file -e origin/main:apps/tenbagger/scripts 2>/dev/null; then
   APP_PREFIX="apps/tenbagger/"
 else
   APP_PREFIX=""
 fi
 APP_DIR="$REPO_DIR/${APP_PREFIX%/}"
-
-mkdir -p "$YF_CACHE_DIR"
-export TEN_BAGGER_YF_CACHE_DIR="$YF_CACHE_DIR"
-
-cd "$APP_DIR"
-STAGE=sync
-git fetch origin main
 git checkout -q main
 # Drop leftovers of a failed run so they never ride along in today's commit.
 git restore --staged --worktree .
-git clean -fdq content/
+git clean -fdq "${APP_PREFIX}content/"
 git pull --ff-only origin main || fail "git pull --ff-only origin main failed; fix repo state manually"
+cd "$APP_DIR"
 
 if [[ -n "$PYTHON" ]]; then
   PY="$PYTHON"
@@ -111,7 +113,7 @@ fi
 
 STAGE=daily
 if [[ -z "$FORCE" ]] && git cat-file -e "origin/main:${APP_PREFIX}content/daily/${TARGET}.json" 2>/dev/null; then
-  log "skip daily: content/daily/${TARGET}.json already on origin/main"
+  log "skip daily: ${APP_PREFIX}content/daily/${TARGET}.json already on origin/main"
 else
   log "target=${TARGET} yf_cache=${YF_CACHE_DIR}"
   (
@@ -157,7 +159,7 @@ else
     git commit -q -m "chore: ledger regenerate asOfDate=${AS_OF}"
   fi
   # sync/validate may leave tracked dirt; rebase refuses with unstaged changes (#96).
-  git restore .
+  git -C "$REPO_DIR" restore .
 fi
 
 push_if_ahead
