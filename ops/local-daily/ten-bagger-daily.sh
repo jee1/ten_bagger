@@ -148,11 +148,28 @@ else
   (
     cd scripts
     "$PY" regenerate_ledger.py --as-of-date "$AS_OF"
+    # Weekly like ledger.yml: Friday asOfDate only, advisory (a failure keeps the ledger commit).
+    if [[ "$(date -d "$AS_OF" +%u)" == 5 ]]; then
+      # Without PIT data the baseline loses its size_matched arm, so keep the old file instead.
+      if [[ -z "${PIT_DATA_DIR:-}" ]] && [[ -d .pit-repo-clone/.git ]]; then
+        git -C .pit-repo-clone pull -q --ff-only 2>/dev/null || log "pit clone refresh failed; using it as is"
+        export PIT_DATA_DIR="$PWD/.pit-repo-clone"
+      fi
+      if [[ ! -d "${PIT_DATA_DIR:-/nonexistent}/fundamentals" ]]; then
+        log "edge baseline skipped for ${AS_OF}: no PIT data dir"
+      elif timeout 2400 bash -c '"$1" build_universe.py && "$1" edge_baseline.py --as-of-date "$2"' _ "$PY" "$AS_OF"; then
+        find ../content/edge-baseline -name '*.json' ! -name "${AS_OF}.json" -delete || log "old edge baseline cleanup failed"
+      else
+        log "edge baseline failed for ${AS_OF}; keeping the previous baseline"
+        git checkout -q -- ../content/edge-baseline/ 2>/dev/null || true
+        git clean -fdq ../content/edge-baseline/
+      fi
+    fi
     "$PY" sync_manifest.py
     "$PY" validate_content.py
     "$PY" export_picks.py
   )
-  git add content/ledger/ content/performance/ content/exports/
+  git add content/ledger/ content/performance/ content/exports/ content/edge-baseline/
   if git diff --staged --quiet; then
     log "no ledger changes"
   else
