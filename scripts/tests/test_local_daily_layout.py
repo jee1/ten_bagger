@@ -168,7 +168,7 @@ def _seed_edge_baseline(work: Path, env: dict, tmp_path: Path) -> None:
     edge.mkdir(parents=True)
     (edge / "2026-11-20.json").write_text('{"old": true}\n')
     git(work, "add", "-A")
-    git(work, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "old")
+    git(work, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "old")
     git(work, "push", "-q", "origin", "main")
     (tmp_path / "pit" / "fundamentals").mkdir(parents=True)
     env["PIT_DATA_DIR"] = str(tmp_path / "pit")
@@ -197,5 +197,6 @@ def test_failed_edge_baseline_keeps_the_old_one_and_the_ledger(tmp_path: Path, e
     )
 
     assert "keeping the previous baseline" in run.stderr
-    assert git(work, "show", "origin/main:content/edge-baseline/2026-11-20.json") == '{"old": true}\n'
+    old = git(work, "show", "origin/main:content/edge-baseline/2026-11-20.json")
+    assert old == '{"old": true}\n'
     assert '"2026-12-04"' in git(work, "show", "origin/main:content/ledger/KR.json")
