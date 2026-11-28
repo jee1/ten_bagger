@@ -11,6 +11,8 @@ GitHub Actions 스케줄 지연을 피하려고 메인 PC 에서 평일 06:07 KS
 | 시크릿 env (chmod **600**) | `~/.config/ten_bagger/daily.env` |
 | Python venv (자동 생성) | `~/.local/share/ten_bagger/venv` |
 
+`TEN_BAGGER_REPO` 는 jee1/ten_bagger 사본이어도 되고, 앱이 `apps/tenbagger/` 에 있는 jee1/finnaut 모노레포 사본이어도 됩니다. 스크립트가 `apps/tenbagger/scripts` 가 있으면 모노레포로 보고 그 폴더에서 돕니다(전환 계획은 jee1/finnaut `docs/cutover.md` 4-2).
+
 `daily.env` 예시는 [`env.example`](env.example)를 복사합니다. **`OPENDART_API_KEY`**, **`PIT_DATA_TOKEN`** 값은 이슈 댓글이 아니라 보드가 호스트 파일에 직접 넣습니다.
 
 ## 1. Clone
