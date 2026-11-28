@@ -24,6 +24,9 @@ FAKE_PY = textwrap.dedent(
         echo '{}' > ../content/performance/summary.json
         for m in KR US; do echo "{\\"asOfDate\\": \\"$3\\"}" > "../content/ledger/$m.json"; done
         echo '{}' > ../content/exports/tenbagger-picks-kr.json ;;
+      edge_baseline.py)
+        [[ -n "$EDGE_FAIL" ]] && { echo broken > ../content/edge-baseline/2026-11-20.json; exit 1; }
+        mkdir -p ../content/edge-baseline && echo '{}' > "../content/edge-baseline/$3.json" ;;
     esac
     """
 )
@@ -158,3 +161,41 @@ def test_monorepo_leftovers_outside_the_app_do_not_block_the_push(
     tree = git(work, "ls-tree", "-r", "--name-only", "origin/main").splitlines()
     assert "apps/tenbagger/content/daily/2026-12-03.json" in tree
     assert "stray.txt" not in tree
+
+
+def _seed_edge_baseline(work: Path, env: dict, tmp_path: Path) -> None:
+    edge = work / "content" / "edge-baseline"
+    edge.mkdir(parents=True)
+    (edge / "2026-11-20.json").write_text('{"old": true}\n')
+    git(work, "add", "-A")
+    git(work, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "old")
+    git(work, "push", "-q", "origin", "main")
+    (tmp_path / "pit" / "fundamentals").mkdir(parents=True)
+    env["PIT_DATA_DIR"] = str(tmp_path / "pit")
+
+
+def test_friday_ledger_replaces_the_edge_baseline(tmp_path: Path, env: dict) -> None:
+    remote, work = make_repo(tmp_path, "")
+    env["TEN_BAGGER_REPO"] = str(work)
+    _seed_edge_baseline(work, env, tmp_path)
+
+    subprocess.run([str(SCRIPT), "2026-12-04"], env=env, check=True, capture_output=True)
+
+    tree = git(work, "ls-tree", "-r", "--name-only", "origin/main").splitlines()
+    assert "content/edge-baseline/2026-12-04.json" in tree
+    assert "content/edge-baseline/2026-11-20.json" not in tree
+
+
+def test_failed_edge_baseline_keeps_the_old_one_and_the_ledger(tmp_path: Path, env: dict) -> None:
+    remote, work = make_repo(tmp_path, "")
+    env["TEN_BAGGER_REPO"] = str(work)
+    _seed_edge_baseline(work, env, tmp_path)
+    env["EDGE_FAIL"] = "1"
+
+    run = subprocess.run(
+        [str(SCRIPT), "2026-12-04"], env=env, check=True, capture_output=True, text=True
+    )
+
+    assert "keeping the previous baseline" in run.stderr
+    assert git(work, "show", "origin/main:content/edge-baseline/2026-11-20.json") == '{"old": true}\n'
+    assert '"2026-12-04"' in git(work, "show", "origin/main:content/ledger/KR.json")

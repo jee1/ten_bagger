@@ -169,7 +169,11 @@ else
     "$PY" validate_content.py
     "$PY" export_picks.py
   )
-  git add content/ledger/ content/performance/ content/exports/ content/edge-baseline/
+  git add content/ledger/ content/performance/ content/exports/
+  # git add fails on a missing pathspec; edge-baseline appears only after a Friday run.
+  if [[ -d content/edge-baseline ]] || git ls-files --error-unmatch content/edge-baseline >/dev/null 2>&1; then
+    git add -A content/edge-baseline/
+  fi
   if git diff --staged --quiet; then
     log "no ledger changes"
   else
