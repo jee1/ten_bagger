@@ -5,7 +5,7 @@
   "runMeta": {
     "provider": "yfinance",
     "priceAdjustment": "adjusted_auto",
-    "generatedAt": "2026-11-28T14:13:46.383132+00:00",
+    "generatedAt": "2026-11-28T14:18:14.592849+00:00",
     "asOfDate": "2026-11-27"
   },
   "measurements": [
@@ -1726,7 +1726,7 @@
       "completionStatus": "complete",
       "benchmarkCompletionStatus": "complete",
       "survivorshipFlag": "listed",
-      "dataQualityFlag": "clean",
+      "dataQualityFlag": "zero_volume_forward_fill",
       "asOfDate": "2026-11-27",
       "horizonDays": 20,
       "entryPrice": 7830.0,
@@ -1760,7 +1760,7 @@
       "completionStatus": "complete",
       "benchmarkCompletionStatus": "complete",
       "survivorshipFlag": "listed",
-      "dataQualityFlag": "clean",
+      "dataQualityFlag": "zero_volume_forward_fill",
       "asOfDate": "2026-11-27",
       "entryPrice": 7830.0,
       "exitPrice": 7820.0,

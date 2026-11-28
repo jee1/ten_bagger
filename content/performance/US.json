@@ -5,7 +5,7 @@
   "runMeta": {
     "provider": "yfinance",
     "priceAdjustment": "adjusted_auto",
-    "generatedAt": "2026-11-28T14:14:13.684940+00:00",
+    "generatedAt": "2026-11-28T14:18:31.066742+00:00",
     "asOfDate": "2026-11-27"
   },
   "measurements": [
@@ -998,8 +998,8 @@
       "asOfDate": "2026-11-27",
       "horizonDays": 20,
       "entryPrice": 10.951988288087454,
-      "exitPrice": 12.090063095092773,
-      "forwardReturn": 0.10391490358359952,
+      "exitPrice": 12.090062141418457,
+      "forwardReturn": 0.10391481650586612,
       "benchmarkReturn": 0.026944047029685222
     },
     {
@@ -1015,8 +1015,8 @@
       "asOfDate": "2026-11-27",
       "horizonDays": 60,
       "entryPrice": 10.951988288087454,
-      "exitPrice": 11.997396469116211,
-      "forwardReturn": 0.09545373438408929,
+      "exitPrice": 11.997395515441895,
+      "forwardReturn": 0.09545364730635587,
       "benchmarkReturn": 0.03057293307999039
     },
     {
@@ -2580,7 +2580,7 @@
       "completionStatus": "complete",
       "benchmarkCompletionStatus": "complete",
       "survivorshipFlag": "listed",
-      "dataQualityFlag": "clean",
+      "dataQualityFlag": "zero_volume_forward_fill",
       "asOfDate": "2026-11-27",
       "horizonDays": 20,
       "entryPrice": 38.354000091552734,
@@ -2614,7 +2614,7 @@
       "completionStatus": "complete",
       "benchmarkCompletionStatus": "complete",
       "survivorshipFlag": "listed",
-      "dataQualityFlag": "clean",
+      "dataQualityFlag": "zero_volume_forward_fill",
       "asOfDate": "2026-11-27",
       "entryPrice": 38.354000091552734,
       "exitPrice": 37.64400100708008,
