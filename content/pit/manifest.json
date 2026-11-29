@@ -1,7 +1,26 @@
 {
   "schemaVersion": 1,
-  "lastUpdated": "2026-11-27T06:26:55+09:00",
+  "lastUpdated": "2026-11-30T07:15:31+09:00",
   "entries": [
+    {
+      "date": "2026-11-30",
+      "market": "US",
+      "fundamentals": {
+        "path": "fundamentals/US/2026-11-30.jsonl.gz",
+        "sha256": "cfc0df68728f8267a37bc8483c8116d00680b83af4436f2be8ee0cc257cf44a2",
+        "bytes": 569911,
+        "rowCount": 6211,
+        "knownAtMin": "2026-11-26T07:04:25+09:00",
+        "knownAtMax": "2026-11-30T07:15:25+09:00"
+      },
+      "universe": {
+        "path": "universe/US/2026-11-30.json.gz",
+        "sha256": "000aee2617a31ce948f4ce21af049b8ee80ae67c0a418faae8b4f6313149883f",
+        "bytes": 15419,
+        "symbolCount": 6232,
+        "builtAt": "2026-11-30T06:07:17+09:00"
+      }
+    },
     {
       "date": "2026-11-27",
       "market": "KR",
