@@ -1,9 +1,9 @@
 {
   "schemaVersion": "0.1.0",
   "market": "US",
-  "asOfDate": "2026-12-01",
-  "generatedAt": "2026-11-30T21:28:00.912547+00:00",
-  "count": 38,
+  "asOfDate": "2026-12-02",
+  "generatedAt": "2026-12-01T22:18:34.656267+00:00",
+  "count": 39,
   "picks": [
     {
       "symbol": "CRMD",
@@ -217,7 +217,6 @@
       "symbol": "UFCS",
       "pickDate": "2026-10-30",
       "horizonsNeeded": [
-        "H20",
         "H60"
       ],
       "latestHorizon": "H60"
@@ -315,6 +314,15 @@
     {
       "symbol": "HNST",
       "pickDate": "2026-11-30",
+      "horizonsNeeded": [
+        "H20",
+        "H60"
+      ],
+      "latestHorizon": "H60"
+    },
+    {
+      "symbol": "ADMA",
+      "pickDate": "2026-12-02",
       "horizonsNeeded": [
         "H20",
         "H60"
