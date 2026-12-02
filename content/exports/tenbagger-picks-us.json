@@ -1,26 +1,10 @@
 {
   "schemaVersion": "0.1.0",
   "market": "US",
-  "asOfDate": "2026-12-02",
-  "generatedAt": "2026-12-01T22:18:34.656267+00:00",
-  "count": 39,
+  "asOfDate": "2026-12-03",
+  "generatedAt": "2026-12-02T21:28:03.136368+00:00",
+  "count": 37,
   "picks": [
-    {
-      "symbol": "CRMD",
-      "pickDate": "2026-09-04",
-      "horizonsNeeded": [
-        "H60"
-      ],
-      "latestHorizon": "H60"
-    },
-    {
-      "symbol": "CBL",
-      "pickDate": "2026-09-06",
-      "horizonsNeeded": [
-        "H60"
-      ],
-      "latestHorizon": "H60"
-    },
     {
       "symbol": "EVER",
       "pickDate": "2026-09-08",
@@ -225,7 +209,6 @@
       "symbol": "SENEB",
       "pickDate": "2026-11-02",
       "horizonsNeeded": [
-        "H20",
         "H60"
       ],
       "latestHorizon": "H60"

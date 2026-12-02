@@ -1,9 +1,9 @@
 {
   "schemaVersion": "0.1.0",
   "market": "KR",
-  "asOfDate": "2026-12-02",
-  "generatedAt": "2026-12-01T22:18:34.654561+00:00",
-  "count": 39,
+  "asOfDate": "2026-12-03",
+  "generatedAt": "2026-12-02T21:28:03.134821+00:00",
+  "count": 40,
   "picks": [
     {
       "symbol": "147830.KQ",
@@ -322,6 +322,15 @@
     {
       "symbol": "404990.KS",
       "pickDate": "2026-12-01",
+      "horizonsNeeded": [
+        "H20",
+        "H60"
+      ],
+      "latestHorizon": "H60"
+    },
+    {
+      "symbol": "036800.KQ",
+      "pickDate": "2026-12-03",
       "horizonsNeeded": [
         "H20",
         "H60"

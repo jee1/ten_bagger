@@ -1,7 +1,7 @@
 {
   "schemaVersion": "0.1.0",
   "market": "KR",
-  "asOfDate": "2026-12-02",
+  "asOfDate": "2026-12-03",
   "entries": [
     {
       "pickDate": "2026-07-03",
@@ -414,6 +414,12 @@
     {
       "pickDate": "2026-12-01",
       "symbol": "404990.KS",
+      "status": "pick",
+      "scoreVersion": "2"
+    },
+    {
+      "pickDate": "2026-12-03",
+      "symbol": "036800.KQ",
       "status": "pick",
       "scoreVersion": "2"
     }
