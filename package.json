@@ -35,7 +35,7 @@
     "calibrate:smoke": "cd scripts && python -m pytest tests/test_calibration_smoke.py -q"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.4",
     "astro": "^7.4.4"
   },
